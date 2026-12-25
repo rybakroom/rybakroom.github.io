@@ -1,125 +1,272 @@
+
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#080808">
-  <title>Private Terminal</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <style>
-    :root { color-scheme: dark; --bg:#080808; --fg:#dedede; --muted:#777; --green:#55dd88; --red:#ff5555; }
-    * { box-sizing:border-box; }
-    html, body { margin:0; width:100%; height:100%; background:var(--bg); }
-    body {
-      color:var(--fg); font-family:"DejaVu Sans Mono","Liberation Mono",Consolas,monospace;
-      font-size:14px; line-height:1.55; overflow:hidden; -webkit-font-smoothing:antialiased;
-    }
-    #app { height:100dvh; display:flex; flex-direction:column; padding:
-      max(12px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom)); }
-    header { flex:none; color:#aaa; font-size:11px; letter-spacing:.02em; padding:0 0 9px; border-bottom:1px solid #292929; }
-    #demoSwitch { position:absolute; right:12px; top:10px; background:#151515; color:#aaa; border:1px solid #333; border-radius:3px; padding:3px 7px; font:inherit; font-size:10px; }
-    #log {
-      flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding:12px 0 8px;
-      scrollbar-width:thin; scrollbar-color:#333 transparent; overflow-wrap:anywhere;
-      overscroll-behavior:contain;
-    }
-    .line { white-space:pre-wrap; overflow-wrap:anywhere; word-break:normal; margin:0 0 5px; }
-    .host { color:var(--green); }
-    .guest { color:var(--red); }
-    .mark { color:#777; }
-    .prompt {
-      display:flex; align-items:flex-start; min-height:1.55em; padding:0; margin:0 0 5px;
-      white-space:pre-wrap; overflow-wrap:anywhere;
-    }
-    #prefix { flex:none; white-space:pre; }
-    #entry {
-      flex:1; min-width:0; outline:none; border:0; padding:0; margin:0;
-      background:transparent; color:inherit; font:inherit; line-height:1.55;
-      white-space:pre-wrap; overflow-wrap:anywhere; word-break:normal;
-      caret-color:transparent; min-height:1.55em;
-    }
-    #entry:empty:after {
-      content:""; display:inline-block; width:7px; height:1.05em; background:currentColor;
-      vertical-align:-.13em; animation:blink 1.05s steps(1,end) infinite;
-    }
-    #entry:not(:empty):focus { caret-color:currentColor; }
-    @keyframes blink { 50% { opacity:0; } }
-    @media (min-width:700px) { #app { max-width:760px; margin:0 auto; padding-left:20px; padding-right:20px; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>Private Terminal</title>
+<link rel="manifest" href="manifest.webmanifest">
+
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#080808;
+  --fg:#dedede;
+  --muted:#777;
+  --green:#55dd88;
+  --red:#ff5555;
+}
+* { box-sizing:border-box; }
+html,body {
+  margin:0;width:100%;height:100%;background:var(--bg);
+}
+body {
+  color:var(--fg);
+  font-family:"DejaVu Sans Mono","Liberation Mono",Consolas,monospace;
+  font-size:14px;line-height:1.55;
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+#app {
+  height:100dvh;display:flex;flex-direction:column;
+  padding:max(12px,env(safe-area-inset-top))
+  12px max(8px,env(safe-area-inset-bottom));
+}
+header {
+  flex:none;color:#aaa;font-size:11px;
+  letter-spacing:.02em;padding:0 0 9px;
+  border-bottom:1px solid #292929;
+}
+#login,#terminal {
+  flex:1;min-height:0;
+  display:flex;flex-direction:column;
+}
+#login {
+  justify-content:center;
+  gap:12px;
+  max-width:420px;width:100%;margin:auto;
+}
+.promptline { color:#888;font-size:12px; }
+input {
+  width:100%;background:transparent;
+  color:var(--fg);border:0;
+  border-bottom:1px solid #444;
+  outline:none;padding:8px 0;
+  font:inherit;border-radius:0;
+}
+input:focus { border-color:var(--green); }
+button {
+  background:transparent;color:var(--green);
+  border:1px solid #444;padding:9px;
+  font:inherit;text-align:left;
+}
+button:disabled { opacity:.5; }
+#status {
+  min-height:1.5em;color:#999;
+  font-size:12px;overflow-wrap:anywhere;
+}
+#topline {
+  display:flex;justify-content:space-between;
+  align-items:center;padding:8px 0;
+  border-bottom:1px solid #292929;
+  color:#888;font-size:11px;
+}
+#role { color:var(--green); }
+#logout { font-size:10px;padding:3px 7px;color:#aaa; }
+#log {
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding:12px 0 8px;scrollbar-width:thin;
+  scrollbar-color:#333 transparent;overflow-wrap:anywhere;
+}
+.line {
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  word-break:normal;margin:0 0 5px;
+}
+.host { color:var(--green); }
+.guest { color:var(--red); }
+.mark { color:#777; }
+.prompt {
+  display:flex;align-items:flex-start;
+  min-height:1.55em;padding:0;margin:0 0 5px;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+#prefix { flex:none;white-space:pre; }
+#entry {
+  flex:1;min-width:0;outline:none;border:0;
+  padding:0;margin:0;background:transparent;
+  color:inherit;font:inherit;line-height:1.55;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  caret-color:transparent;min-height:1.55em;
+}
+#entry:empty:after {
+  content:"";display:inline-block;width:7px;
+  height:1.05em;background:currentColor;
+  vertical-align:-.13em;
+  animation:blink 1.05s steps(1,end) infinite;
+}
+#entry:not(:empty):focus { caret-color:currentColor; }
+#entry[contenteditable="false"] { opacity:.5; }
+@keyframes blink { 50% { opacity:0; } }
+.hidden { display:none !important; }
+@media(min-width:700px) {
+  #app { max-width:760px;margin:0 auto;padding-left:20px;padding-right:20px; }
+}
+</style>
 </head>
+
 <body>
-  <main id="app">
-    <header>PRIVATE_TERMINAL <span style="color:#555">/ LOCAL UI PREVIEW</span></header>
-    <button id="demoSwitch" type="button" aria-label="Ganti tampilan pengguna">MODE: HOST</button>
-    <section id="log" aria-live="polite" aria-label="Riwayat percakapan">
-      <div class="line host">host@private:~$ ./chat</div>
-      <div class="line host">host: Halo, apa kabar? <span class="mark">·</span></div>
-      <div class="line guest">guest: Baik, kamu? <span class="mark">·</span></div>
-      <div class="prompt">
-        <span id="prefix" class="host">host: </span>
-        <div id="entry" class="host" contenteditable="true" role="textbox" aria-label="Tulis pesan" aria-multiline="true" spellcheck="false"></div>
-      </div>
+<main id="app">
+  <header>PRIVATE_TERMINAL</header>
+
+  <section id="login">
+    <div class="promptline">PRIVATE_TERMINAL / AUTHENTICATION</div>
+    <div class="promptline">EMAIL</div>
+    <input id="email" type="email" autocomplete="username"
+      placeholder="email address">
+    <div class="promptline">PASSWORD</div>
+    <input id="password" type="password"
+      autocomplete="current-password" placeholder="password">
+    <button id="loginButton" type="button">[ LOGIN ]</button>
+    <div id="status">Waiting for authentication...</div>
+  </section>
+
+  <section id="terminal" class="hidden">
+    <div id="topline">
+      <span>SESSION: <span id="role"></span></span>
+      <button id="logout" type="button">LOGOUT</button>
+    </div>
+    <section id="log" aria-live="polite">
+      <div class="line host">PRIVATE_TERMINAL / SESSION OPEN</div>
+      <div class="line">AUTHENTICATION SUCCESSFUL</div>
+      <div class="line">MESSAGE CHANNEL: NOT YET ENABLED</div>
+      <div class="line">END-TO-END ENCRYPTION: NOT YET ENABLED</div>
     </section>
-  </main>
-  <script>
-    const log = document.getElementById('log');
-    const entry = document.getElementById('entry');
-    const prefix = document.getElementById('prefix');
-    const switcher = document.getElementById('demoSwitch');
-    let role = 'host';
+  </section>
+</main>
 
-    function scrollToCursor() {
-      const prompt = entry.closest('.prompt');
-      if (prompt) {
-        const logRect = log.getBoundingClientRect();
-        const promptRect = prompt.getBoundingClientRect();
-        if (promptRect.bottom > logRect.bottom) {
-          log.scrollTop += promptRect.bottom - logRect.bottom + 10;
-        } else if (promptRect.top < logRect.top) {
-          log.scrollTop -= logRect.top - promptRect.top + 10;
-        }
-      }
-    }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://vrcnbwhioqyirueixxiz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_93rZu41QzgdOfU2O6yfEbQ_pDxy8hZE";
 
-    function setRole(next) {
-      role = next;
-      prefix.textContent = role + ': ';
-      prefix.className = role;
-      entry.className = role;
-      switcher.textContent = 'MODE: ' + role.toUpperCase();
-      entry.focus();
-      requestAnimationFrame(scrollToCursor);
-    }
+const HOST_UID = "3ef99ec4-fa8f-4f3f-80e8-9b1fe37fb840";
+const GUEST_UID = "50c31374-509b-4d20-bf31-3b93a5f962bf";
 
-    function send() {
-      const message = entry.innerText.replace(/\n+$/,'').trim();
-      if (!message) return;
-      const line = document.createElement('div');
-      line.className = 'line ' + role;
-      const name = document.createTextNode(role + ': ');
-      const body = document.createTextNode(message);
-      const mark = document.createElement('span');
-      mark.className = 'mark';
-      mark.textContent = ' ·';
-      line.append(name, body, mark);
-      const prompt = entry.closest('.prompt');
-      log.insertBefore(line, prompt);
-      entry.textContent = '';
-      requestAnimationFrame(scrollToCursor);
-    }
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-    entry.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        send();
-      }
-    });
-    entry.addEventListener('input', () => requestAnimationFrame(scrollToCursor));
-    switcher.addEventListener('click', () => setRole(role === 'host' ? 'guest' : 'host'));
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-    }
-    setRole('host');
-  </script>
+const loginPanel = document.getElementById("login");
+const terminal = document.getElementById("terminal");
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const status = document.getElementById("status");
+const loginButton = document.getElementById("loginButton");
+const roleDisplay = document.getElementById("role");
+
+function showLogin(message = "Waiting for authentication...") {
+  loginPanel.classList.remove("hidden");
+  terminal.classList.add("hidden");
+  status.textContent = message;
+}
+
+function showTerminal(user) {
+  let role;
+
+  if (user.id === HOST_UID) {
+    role = "HOST";
+  } else if (user.id === GUEST_UID) {
+    role = "GUEST";
+  } else {
+    showLogin("ACCESS DENIED: Unknown account");
+    client.auth.signOut();
+    return;
+  }
+
+  loginPanel.classList.add("hidden");
+  terminal.classList.remove("hidden");
+  roleDisplay.textContent = role;
+  roleDisplay.style.color = role === "HOST" ? "#55dd88" : "#ff5555";
+}
+
+async function checkSession() {
+  const { data, error } = await client.auth.getSession();
+
+  if (error) {
+    showLogin("Session check failed");
+    return;
+  }
+
+  if (data.session) {
+    showTerminal(data.session.user);
+  } else {
+    showLogin();
+  }
+}
+
+loginButton.addEventListener("click", async () => {
+  const userEmail = email.value.trim();
+  const userPassword = password.value;
+
+  if (!userEmail || !userPassword) {
+    status.textContent = "Email and password required";
+    return;
+  }
+
+  loginButton.disabled = true;
+  status.textContent = "Authenticating...";
+
+  const { data, error } = await client.auth.signInWithPassword({
+    email: userEmail,
+    password: userPassword
+  });
+
+  loginButton.disabled = false;
+
+  if (error) {
+    status.textContent = "LOGIN FAILED: " + error.message;
+    return;
+  }
+
+  password.value = "";
+  showTerminal(data.user);
+});
+
+password.addEventListener("keydown", event => {
+  if (event.key === "Enter") loginButton.click();
+});
+
+email.addEventListener("keydown", event => {
+  if (event.key === "Enter") password.focus();
+});
+
+document.getElementById("logout").addEventListener("click", async () => {
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    status.textContent = "Logout failed";
+    return;
+  }
+
+  showLogin("Session closed");
+});
+
+client.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT" || !session) {
+    showLogin("Session closed");
+  } else if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+    showTerminal(session.user);
+  }
+});
+
+checkSession();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
 </body>
 </html>
