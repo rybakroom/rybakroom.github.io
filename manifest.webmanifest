@@ -1,0 +1,9 @@
+{
+  "name": "Private Terminal",
+  "short_name": "PrivateTerm",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "description": "Antarmuka percakapan privat bergaya terminal."
+}
